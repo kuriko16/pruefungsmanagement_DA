@@ -24,4 +24,32 @@ class Tests(unittest.TestCase):
         from openpyxl import load_workbook
         with tempfile.TemporaryDirectory() as d:
             export(self.p,self.o,Path(d)); w=load_workbook(Path(d)/'pruefungsplan.xlsx'); self.assertEqual(w['Gesamtplan'].max_row,61); w.close(); self.assertIn('60 geplant',(Path(d)/'vorschau.html').read_text())
+    def test_exam_day(self):
+        a = self.p[0]
+        falscher_tag = a.start.date() + timedelta(days=1)
+
+        pruefung = replace(a.exam, exam_day=falscher_tag)
+        termin = replace(a, exam=pruefung)
+
+        self.assertIn(
+            'Falscher Prüfungstag',
+            conflicts(termin, [])
+        )
+
+    def test_schedule_exam_day(self):
+        pruefung = replace(
+            self.e[0],
+            exam_day=self.s[0].start.date() + timedelta(days=1)
+        )
+
+        plan, offen = schedule([pruefung], self.s)
+
+        self.assertEqual(len(plan), 1)
+        self.assertFalse(offen)
+        self.assertEqual(
+            plan[0].start.date(),
+            pruefung.exam_day
+        )
+
+
 if __name__=='__main__': unittest.main()

@@ -1,6 +1,6 @@
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 
 @dataclass(frozen=True)
@@ -14,6 +14,7 @@ class Exam:
     priority: bool = False
     duration: int = 15
     preparation: int = 30
+    exam_day: date | None = None
 
 
 @dataclass(frozen=True)

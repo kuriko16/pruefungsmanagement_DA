@@ -15,6 +15,8 @@ def overlap(a,b,c,d): return a < d and c < b
 def conflicts(slot, plan, unavailable=()):
     e,s=slot.exam,slot.session
     errors=[]
+    if e.exam_day is not None and slot.start.date() != e.exam_day:
+        errors.append('Falscher Prüfungstag')
     if e.duration<=0 or e.preparation<0 or not all((e.id,e.candidate,e.examiner,e.assessor,s.chair,s.supervisor,s.room,s.prep_room)) or e.examiner==e.assessor: errors.append('Ungültige Stammdaten')
     if s.group!=e.group or slot.prep<s.start or slot.end>s.end: errors.append('Außerhalb Halbtag/Klasse')
     for person,a,b in unavailable:
@@ -43,10 +45,17 @@ def schedule(exams,sessions,unavailable=()):
     for e in sorted(exams,key=lambda e:(not e.priority,e.id)):
         options=[]
         for s in sessions:
-            if s.group!=e.group or e.duration<=0 or e.preparation<0: continue
-            t=s.start+timedelta(minutes=e.preparation)
-            while t+timedelta(minutes=e.duration)<=s.end:
-                options.append(Slot(e,s,t)); t+=timedelta(minutes=5)
+            if s.group != e.group or e.duration <= 0 or e.preparation < 0:
+                continue
+
+            if e.exam_day is not None and s.start.date() != e.exam_day:
+                continue
+
+            t = s.start + timedelta(minutes=e.preparation)
+
+            while t + timedelta(minutes=e.duration) <= s.end:
+                options.append(Slot(e, s, t))
+                t += timedelta(minutes=5)
         reasons=set()
         for slot in sorted(options,key=lambda x:(x.start,x.session.room)):
             errors=conflicts(slot,plan,unavailable)
