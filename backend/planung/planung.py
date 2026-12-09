@@ -1,44 +1,14 @@
-"""Standalone MVP 0.2; synthetic data only. Python 3.10+, openpyxl."""
-from dataclasses import dataclass
+"""Planungsmodul für die mündliche RDP."""
+
 from datetime import datetime, timedelta
 from pathlib import Path
 from html import escape
 import argparse
 
-@dataclass(frozen=True)
-class Exam:
-    id: str
-    candidate: str
-    group: str
-    subject: str
-    examiner: str
-    assessor: str
-    priority: bool = False
-    duration: int = 15
-    preparation: int = 30
-
-@dataclass(frozen=True)
-class Session:
-    start: datetime
-    end: datetime
-    room: str
-    prep_room: str
-    group: str
-    chair: str
-    supervisor: str
-    prep_capacity: int = 2
-
-@dataclass(frozen=True)
-class Slot:
-    exam: Exam
-    session: Session
-    start: datetime
-    @property
-    def end(self): return self.start + timedelta(minutes=self.exam.duration)
-    @property
-    def prep(self): return self.start - timedelta(minutes=self.exam.preparation)
-    @property
-    def people(self): return {self.exam.examiner,self.exam.assessor,self.session.chair,self.session.supervisor}
+if __package__:
+    from .modelle import Exam, Session, Slot
+else:
+    from modelle import Exam, Session, Slot
 
 def overlap(a,b,c,d): return a < d and c < b
 
