@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titel %}Zeitplan{% endblock %}
+{% block inhalt %}
+<h1>Zeitplan mündliche RDP · {{ jahr or 'kein Prüfungsjahr' }}</h1>
+<p class="leise">Wird automatisch aus Prüfer:in, Beisitz und Prüfungstag berechnet (Planungsmodul von Klenti).
+15 min Prüfung, 30 min Vorbereitung, Religion zuerst, keine Doppelbelegung von Lehrpersonen, Räumen und Kandidat:innen.
+Räume und Vorsitz sind derzeit Platzhalter.</p>
+
+<div class="kacheln">
+  <div class="kachel"><div class="zahl">{{ anzahl }}</div><div class="text">mündliche Prüfungen</div></div>
+  <div class="kachel"><div class="zahl">{{ geplant }}</div><div class="text">automatisch eingeplant</div></div>
+  <div class="kachel {{ 'warn' if n_offen }}"><div class="zahl">{{ n_offen }}</div><div class="text">noch nicht planbar</div></div>
+  <div class="kachel {{ 'warn' if konflikte }}"><div class="zahl">{{ konflikte }}</div><div class="text">Konflikte im Plan</div></div>
+</div>
+
+<form class="filter" method="get">
+  <label>Klasse<select name="klasse" onchange="this.form.submit()"><option value="">alle Klassen</option>
+    {% for k in klassen %}<option {{ 'selected' if k == klasse }}>{{ k }}</option>{% endfor %}</select></label>
+  <a class="knopf" href="{{ url_for('zeitplan.excel') }}">Zeitplan als Excel</a>
+</form>
+
+{% for tag, slots in tage %}
+<h2>{{ tag.strftime('%d.%m.%Y') }}</h2>
+<table>
+  <tr><th>Vorbereitung</th><th>Beginn</th><th>Ende</th><th>Klasse</th><th>Kandidat:in</th><th>Fach</th><th>Prüfer:in</th><th>Beisitz</th><th>Raum</th></tr>
+  {% for s in slots %}{% set p = namen[s.exam.id] %}
+  <tr>
+    <td class="leise">{{ s.prep.strftime('%H:%M') }}</td><td><b>{{ s.start.strftime('%H:%M') }}</b></td><td>{{ s.end.strftime('%H:%M') }}</td>
+    <td>{{ s.exam.group }}</td><td>{{ p.kandidat }}</td>
+    <td>{{ s.exam.subject }}{% if s.exam.priority %} <span class="chip ok">früh</span>{% endif %}</td>
+    <td>{{ lehrer.get(s.exam.examiner, s.exam.examiner) }}</td><td>{{ lehrer.get(s.exam.assessor, s.exam.assessor) }}</td>
+    <td class="leise">{{ s.session.room }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="karte">Noch nichts geplant. Zuerst bei <a href="{{ url_for('zuweisung') }}">Zuweisung</a> Prüfer:in, Beisitz und Prüfungstag eintragen.</div>
+{% endfor %}
+
+{% if offen %}
+<h2>Noch nicht planbar ({{ offen|length }})</h2>
+<table>
+  <tr><th>Klasse</th><th>Kandidat:in</th><th>Fach</th><th>Grund</th></tr>
+  {% for p, grund in offen %}
+  <tr class="fehlt"><td>{{ p.klasse }}</td><td>{{ p.kandidat }}</td><td>{{ p.fach }}</td><td>{{ grund }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titel %}Themengebiete{% endblock %}
+{% block inhalt %}
+<h1>Themengebiete · {{ jahr or 'kein Prüfungsjahr' }}</h1>
+<p class="leise">Themengebiete der mündlichen Prüfung pro Fach. Neue Themen können für ein oder mehrere Fächer gleichzeitig ergänzt werden.</p>
+
+<form class="filter" method="get">
+  <label>Fach<select name="fach" onchange="this.form.submit()">
+    {% for f in faecher %}<option value="{{ f }}" {{ 'selected' if f == fach }}>{{ f }} ({{ anzahl.get(f, 0) }})</option>{% endfor %}</select></label>
+</form>
+
+{% if fach %}
+<div class="karte">
+  <h2 style="margin-top:0">{{ fach }}</h2>
+  {% if liste %}
+  <form method="post">
+    <input type="hidden" name="fach" value="{{ fach }}">
+    <table>
+      <tr><th style="width:50px">Nr.</th><th>Themengebiet</th></tr>
+      {% for t in liste %}
+      <tr><td>{{ loop.index }}</td>
+        <td><input type="hidden" name="id" value="{{ t.id }}"><input name="titel_alt" value="{{ t.titel }}" style="width:100%"></td></tr>
+      {% endfor %}
+    </table>
+    <p><button name="aktion" value="speichern">Änderungen speichern</button></p>
+  </form>
+  <p class="leise">Löschen:
+  {% for t in liste %}
+    <form method="post" style="display:inline"><input type="hidden" name="fach" value="{{ fach }}"><input type="hidden" name="id" value="{{ t.id }}">
+      <button class="zweit" name="aktion" value="loeschen" title="{{ t.titel }}">{{ loop.index }} ✕</button></form>
+  {% endfor %}</p>
+  {% else %}
+  <p class="leise">Für dieses Fach sind noch keine Themengebiete eingetragen.</p>
+  {% endif %}
+</div>
+
+<div class="dokument-karten">
+  <form method="post" class="karte">
+    <h2>Themengebiete ergänzen</h2>
+    <input type="hidden" name="fach" value="{{ fach }}">
+    <label class="leise">Ein Thema pro Zeile</label>
+    <textarea name="titel" rows="5" style="width:100%;font:inherit;padding:6px" placeholder="z. B. Kostenrechnung"></textarea>
+    <p class="leise">Für diese Fächer (ohne Auswahl nur {{ fach }}):</p>
+    <select name="ziele" multiple size="5" style="width:100%">
+      {% for f in faecher %}<option {{ 'selected' if f == fach }}>{{ f }}</option>{% endfor %}</select>
+    <p><button name="aktion" value="neu">Ergänzen</button></p>
+  </form>
+  {% if liste %}
+  <form method="post" class="karte">
+    <h2>In andere Fächer übernehmen</h2>
+    <input type="hidden" name="fach" value="{{ fach }}">
+    <p class="leise">Alle {{ liste|length }} Themengebiete von {{ fach }} werden bei den gewählten Fächern ergänzt (Strg/⌘ für Mehrfachauswahl).</p>
+    <select name="ziele" multiple size="6" style="width:100%">
+      {% for f in faecher if f != fach %}<option>{{ f }}</option>{% endfor %}</select>
+    <p><button name="aktion" value="uebernehmen">Übernehmen</button></p>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -43,7 +43,7 @@ def test_import_ueber_button(client):
 
 
 def test_alle_seiten_laden(client):
-    for url in ["/", "/kandidaten", "/zuweisung", "/lehrpersonen", "/import", "/anmeldung/1"]:
+    for url in ["/", "/kandidaten", "/zuweisung", "/lehrpersonen", "/import", "/anmeldung/1", "/themengebiete", "/zeitplan"]:
         assert client.get(url).status_code == 200, url
 
 
@@ -105,3 +105,36 @@ def test_loeschen(client):
     r = client.post("/anmeldung/3/loeschen", follow_redirects=True)
     assert "gelöscht" in r.get_data(as_text=True)
     assert client.get("/anmeldung/3", follow_redirects=True).status_code == 200
+
+
+def test_themengebiete_fuer_mehrere_faecher(client):
+    client.post("/themengebiete", data={"aktion": "neu", "fach": "Religion", "titel": "Ethik\nWeltreligionen",
+                                        "ziele": ["Religion", "Ethik"]})
+    client.post("/themengebiete", data={"aktion": "neu", "fach": "Religion", "titel": "Ethik"})  # doppelt -> ignoriert
+    import db
+    con = db.verbinden()
+    zeilen = con.execute("SELECT fach, nr, titel FROM themengebiet ORDER BY fach, nr").fetchall()
+    con.close()
+    assert [tuple(z) for z in zeilen] == [("Ethik", 1, "Ethik"), ("Ethik", 2, "Weltreligionen"),
+                                          ("Religion", 1, "Ethik"), ("Religion", 2, "Weltreligionen")]
+    assert "Weltreligionen" in client.get("/themengebiete?fach=Ethik").get_data(as_text=True)
+
+
+def test_zeitplan_aus_zuweisung(client):
+    import db
+    con = db.verbinden()
+    klasse = con.execute("SELECT id FROM klasse WHERE name='5AHWIM'").fetchone()[0]
+    client.post("/lehrpersonen", data={"aktion": "neu", "nachname": "Test", "vorname": "Beisitz"})
+    p = con.execute("SELECT id FROM lehrperson WHERE nachname='Test' AND vorname='Prüfer'").fetchone()[0]
+    b = con.execute("SELECT id FROM lehrperson WHERE nachname='Test' AND vorname='Beisitz'").fetchone()[0]
+    faecher = [r[0] for r in con.execute("""SELECT DISTINCT fach FROM pruefungsfach pf JOIN anmeldung a ON a.id=pf.anmeldung_id
+                                            WHERE a.klasse_id=? AND art='muendlich'""", (klasse,))]
+    con.close()
+    client.post("/zuweisung", data={"klasse": klasse, "gruppe": [f"muendlich|{f}" for f in faecher],
+                                    "pruefer": [p] * len(faecher), "beisitz": [b] * len(faecher),
+                                    "tag": ["2027-06-14"] * len(faecher), "ueberschreiben": "1"})
+    seite = client.get("/zeitplan?klasse=5AHWIM").get_data(as_text=True)
+    assert "14.06.2027" in seite and "Test Prüfer" in seite
+    r = client.get("/zeitplan/excel")
+    wb = openpyxl.load_workbook(io.BytesIO(r.data))
+    assert "Gesamtplan" in wb.sheetnames and wb["Gesamtplan"].max_row > 1
