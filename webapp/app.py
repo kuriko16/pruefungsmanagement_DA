@@ -9,7 +9,8 @@ Aufbau: Flask liefert HTML-Seiten aus (Templates in webapp/templates). Jede Funk
 
 Umgesetzte User Stories: MS-01 (lokale Weboberfläche), MS-02 (Prüfer/Beisitz zuweisen),
 MS-03 (Prüfungstage), MS-04 (Noten, MP/GN manuell), MS-06 (bearbeiten/löschen),
-MS-07 (Import/Export per Button), MS-08 (Suche/Filter), MS-09 (Dashboard).
+MS-05 (Themengebiete), MS-07 (Import/Export per Button), MS-08 (Suche/Filter), MS-09 (Dashboard).
+Dazu der Zeitplan aus Klentis Planungsmodul (backend/planung).
 """
 import collections
 import io
@@ -28,10 +29,14 @@ from export_uebersicht import erstelle_uebersicht
 sys.path.insert(0, str(db.PROJEKT / "backend"))
 import import_anmeldungen  # noqa: E402
 from dokumente_routen import dokumente, ausgabe  # noqa: E402
+from themengebiete_routen import themen  # noqa: E402
+from zeitplan_routen import zeitplan  # noqa: E402
 
 app = Flask(__name__)
 app.secret_key = "nur-lokal"  # nötig für flash()-Meldungen; das System läuft nur lokal
 app.register_blueprint(dokumente)
+app.register_blueprint(themen)
+app.register_blueprint(zeitplan)
 
 NOTEN = [1, 2, 3, 4, 5]
 
