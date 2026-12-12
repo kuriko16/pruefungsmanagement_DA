@@ -166,6 +166,49 @@ class Tests(unittest.TestCase):
 
         wb.close()
 
+    
+    def test_display_names(self):
+        a = self.p[0]
+
+        pruefung = replace(
+            a.exam,
+            candidate_name='Max Muster',
+            examiner_name='Thomas Beispiel',
+            assessor_name='Anna Beispiel'
+        )
+
+        termin = replace(a, exam=pruefung)
+        daten = rows([termin])[0]
+
+        self.assertEqual(daten[2], 'Max Muster')
+        self.assertEqual(daten[10], 'Thomas Beispiel')
+        self.assertEqual(daten[11], 'Anna Beispiel')
+
+    def test_identical_names(self):
+        a = self.p[0]
+
+        erste = replace(
+            a.exam,
+            id='A',
+            candidate='1001',
+            candidate_name='Max Muster'
+        )
+
+        zweite = replace(
+            a.exam,
+            id='B',
+            candidate='1002',
+            candidate_name='Max Muster'
+        )
+
+        termin_a = replace(a, exam=erste)
+        termin_b = replace(a, exam=zweite)
+
+        self.assertNotIn(
+            'Kandidat doppelt',
+            conflicts(termin_b, [termin_a])
+        )
+
 
 
 
