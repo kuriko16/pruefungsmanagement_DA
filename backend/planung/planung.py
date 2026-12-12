@@ -83,7 +83,25 @@ def demo():
 
 HEAD=['ID','Klasse','Kandidat','Fach','Datum','Vorbereitung','Beginn','Ende','Raum','Vorbereitungsraum','Prüfer','Beisitzer','Vorsitz','Jahrgangsvorstand']
 def rows(plan):
-    return [[x.exam.id,x.exam.group,x.exam.candidate,x.exam.subject,x.start.strftime('%d.%m.%Y'),x.prep.strftime('%H:%M'),x.start.strftime('%H:%M'),x.end.strftime('%H:%M'),x.session.room,x.session.prep_room,x.exam.examiner,x.exam.assessor,x.session.chair,x.session.supervisor] for x in plan]
+    return [
+        [
+            x.exam.id,
+            x.exam.group,
+            x.exam.candidate_name or x.exam.candidate,
+            x.exam.subject,
+            x.start.strftime('%d.%m.%Y'),
+            x.prep.strftime('%H:%M'),
+            x.start.strftime('%H:%M'),
+            x.end.strftime('%H:%M'),
+            x.session.room,
+            x.session.prep_room,
+            x.exam.examiner_name or x.exam.examiner,
+            x.exam.assessor_name or x.exam.assessor,
+            x.session.chair,
+            x.session.supervisor
+        ]
+        for x in plan
+    ]
 
 def export(plan,pending,out):
     from openpyxl import Workbook

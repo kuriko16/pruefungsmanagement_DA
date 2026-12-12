@@ -34,7 +34,10 @@ def konvertiere_pruefungen(pruefungen):
             examiner=str(p['pruefer_id']),
             assessor=str(p['beisitz_id']),
             priority=hat_prioritaet(p['fach']),
-            exam_day=date.fromisoformat(p['pruefungstag'])
+            exam_day=date.fromisoformat(p['pruefungstag']),
+            candidate_name=p['kandidat'] or '',
+            examiner_name=p.get('pruefer_name') or '',
+            assessor_name=p.get('beisitzer_name') or ''
         ))
 
     return exams, offen

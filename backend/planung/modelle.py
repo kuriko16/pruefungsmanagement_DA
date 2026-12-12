@@ -15,6 +15,9 @@ class Exam:
     duration: int = 15
     preparation: int = 30
     exam_day: date | None = None
+    candidate_name: str = ""
+    examiner_name: str = ""
+    assessor_name: str = ""
 
 
 @dataclass(frozen=True)

@@ -22,12 +22,16 @@ def lade_pruefungen(verbindung, pruefungsjahr):
                k.name AS klasse,
                pf.fach, pf.feld,
                pf.pruefer_id, pf.beisitz_id,
+               p.vorname || ' ' || p.nachname AS pruefer_name,
+               b.vorname || ' ' || b.nachname AS beisitzer_name,
                {tag} AS pruefungstag
         FROM pruefungsfach pf
         JOIN anmeldung a ON pf.anmeldung_id = a.id
         JOIN kandidat kd ON a.personen_id = kd.personen_id
         JOIN klasse k ON a.klasse_id = k.id
         JOIN pruefungsjahr j ON k.pruefungsjahr_id = j.id
+        LEFT JOIN lehrperson p ON pf.pruefer_id = p.id
+        LEFT JOIN lehrperson b ON pf.beisitz_id = b.id
         WHERE pf.art = 'muendlich' AND j.bezeichnung = ?
         ORDER BY k.name, pf.id
     '''

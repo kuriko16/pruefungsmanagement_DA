@@ -43,22 +43,22 @@ def ergaenze_halbtage(wb, plan):
         ws.append([])
 
         ws.append([
-            'Nr.', 'Kandidaten-ID', 'Gegenstand',
+            'Nr.', 'Kandidat', 'Gegenstand',
             'Vorbereitung', 'Beginn', 'Ende',
-            'Dauer [min]', 'Prüfer-ID', 'Beisitz-ID'
+            'Dauer [min]', 'Prüfer', 'Beisitzer'
         ])
 
         for i, t in enumerate(termine, 1):
             ws.append([
                 i,
-                t.exam.candidate,
+                t.exam.candidate_name or t.exam.candidate,
                 t.exam.subject,
                 t.prep.time(),
                 t.start.time(),
                 t.end.time(),
                 t.exam.duration,
-                t.exam.examiner,
-                t.exam.assessor
+                t.exam.examiner_name or t.exam.examiner,
+                t.exam.assessor_name or t.exam.assessor
             ])
 
             for col in ('D', 'E', 'F'):
@@ -73,6 +73,10 @@ def ergaenze_halbtage(wb, plan):
             cell.font = Font(bold=True, color='FFFFFF')
             cell.fill = PatternFill('solid', fgColor='183C56')
             cell.alignment = Alignment(wrap_text=True)
+
+        for zeile in range(11, ws.max_row + 1):
+            ws[f'C{zeile}'].alignment = Alignment(wrap_text=True)
+            ws.row_dimensions[zeile].height = 32
 
         breiten = [24, 23, 36, 16, 13, 13, 14, 18, 18]
 
