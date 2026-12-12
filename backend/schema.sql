@@ -1,4 +1,10 @@
--- Datenmodell v0 (Entwurf, Vorschlag fuer Sirin zum Weiterbearbeiten)
+-- Datenmodell Version 1 (Sirin Ben Hamza, Stand 12.12.2026)
+-- Version 0 war der erste Entwurf vom 10.11. Neu in Version 1 (aus webapp/db.py übernommen):
+--   * pruefungsfach.pruefungstag  Datum der mündlichen Prüfung (MS-03)
+--   * pruefungsfach.note_jn       Jahresnote, steht neben MP und GN (MS-04)
+--   * Tabelle themengebiet        Themengebiete je Fach und Prüfungsjahr (MS-05)
+-- Bestehende Spalten wurden nicht umbenannt, damit Import, Oberfläche und Unterlagen weiterlaufen.
+-- ER-Diagramm: docs/analyse/ER-Diagramm.png
 -- Alles ist pro Pruefungsjahr getrennt (z. B. '2026/27').
 -- Schluessel fuer Personen: Personen-ID aus Sokrates.
 
@@ -59,7 +65,9 @@ CREATE TABLE IF NOT EXISTS pruefungsfach (       -- eine Zeile je gewaehltem Fac
     pruefer_id    INTEGER REFERENCES lehrperson(id),     -- manuell durch Herrn Angerer
     beisitz_id    INTEGER REFERENCES lehrperson(id),     -- manuell durch Herrn Angerer
     note_mp       REAL,                         -- MP: bleibt manuell
-    note_gn       REAL                          -- GN: bleibt manuell
+    note_gn       REAL,                         -- GN: bleibt manuell
+    pruefungstag  TEXT,                         -- Datum der mündlichen Prüfung (JJJJ-MM-TT), manuell
+    note_jn       REAL                          -- Jahresnote, manuell
 );
 
 CREATE TABLE IF NOT EXISTS diplomarbeit (
@@ -74,6 +82,17 @@ CREATE TABLE IF NOT EXISTS diplomarbeit (
 CREATE TABLE IF NOT EXISTS anmeldung_diplomarbeit (
     anmeldung_id  INTEGER PRIMARY KEY REFERENCES anmeldung(id) ON DELETE CASCADE,
     diplomarbeit_id INTEGER NOT NULL REFERENCES diplomarbeit(id)
+);
+
+-- Themengebiete je Fach und Prüfungsjahr (Oberfläche, MS-05).
+-- Das Fach steht als Text wie in pruefungsfach.fach.
+CREATE TABLE IF NOT EXISTS themengebiet (
+    id               INTEGER PRIMARY KEY,
+    pruefungsjahr_id INTEGER NOT NULL REFERENCES pruefungsjahr(id),
+    fach             TEXT NOT NULL,
+    nr               INTEGER NOT NULL,
+    titel            TEXT NOT NULL,
+    UNIQUE (pruefungsjahr_id, fach, titel)
 );
 
 -- Protokoll der Importe und Pruefmeldungen (fuer das Fehlerprotokoll)
