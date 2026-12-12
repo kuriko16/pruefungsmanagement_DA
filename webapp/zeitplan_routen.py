@@ -30,7 +30,6 @@ def plan_erstellen(con, jahr):
     """Plan für ein Prüfungsjahr berechnen. Religion wird vorgezogen (KZ-03)."""
     pruefungen = lade_pruefungen(con, jahr)
     exams, unvollstaendig = konvertiere_pruefungen(pruefungen)
-    exams = [replace(e, priority="relig" in e.subject.lower()) for e in exams]
     plan, nicht_planbar = schedule(exams, erstelle_halbtage(exams))
     return pruefungen, plan, unvollstaendig + nicht_planbar, validate(plan)
 
