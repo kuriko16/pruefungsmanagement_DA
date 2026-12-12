@@ -9,6 +9,7 @@ from pathlib import Path
 from .datenbank import lade_pruefungen, fehlende_angaben
 from .modelle import Exam, Session
 from .planung import schedule, validate, export
+from .prioritaeten import hat_prioritaet
 
 
 def konvertiere_pruefungen(pruefungen):
@@ -32,6 +33,7 @@ def konvertiere_pruefungen(pruefungen):
             subject=p['fach'],
             examiner=str(p['pruefer_id']),
             assessor=str(p['beisitz_id']),
+            priority=hat_prioritaet(p['fach']),
             exam_day=date.fromisoformat(p['pruefungstag'])
         ))
 

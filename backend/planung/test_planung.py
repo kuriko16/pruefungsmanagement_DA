@@ -51,5 +51,45 @@ class Tests(unittest.TestCase):
             pruefung.exam_day
         )
 
+    
+    def test_religion_priority(self):
+        from backend.planung.prioritaeten import hat_prioritaet
+
+        self.assertTrue(hat_prioritaet('RISL'))
+        self.assertTrue(hat_prioritaet('RGOR'))
+        self.assertTrue(hat_prioritaet('Evangelische Religion'))
+
+    def test_no_religion_priority(self):
+        from backend.planung.prioritaeten import hat_prioritaet
+
+        self.assertFalse(hat_prioritaet('RKAT'))
+        self.assertFalse(hat_prioritaet('Katholische Religion'))
+        self.assertFalse(hat_prioritaet('Religion'))
+        self.assertFalse(hat_prioritaet('Mathematik'))
+
+    def test_priority_scheduling(self):
+        normal = replace(
+            self.e[0],
+            id='A',
+            candidate='Kandidat-A',
+            priority=False
+        )
+
+        religion = replace(
+            self.e[0],
+            id='Z',
+            candidate='Kandidat-B',
+            subject='RISL',
+            priority=True
+        )
+
+        plan, offen = schedule([normal, religion], self.s)
+
+        self.assertEqual(len(plan), 2)
+        self.assertFalse(offen)
+        self.assertEqual(plan[0].exam.id, 'Z')
+
+
+
 
 if __name__=='__main__': unittest.main()
