@@ -143,6 +143,29 @@ class Tests(unittest.TestCase):
                 a.start, self.s
             )
 
+    def test_halbtag_export(self):
+        from openpyxl import Workbook
+        from backend.planung.excel_export import ergaenze_halbtage
+
+        wb = Workbook()
+
+        ergaenze_halbtage(wb, self.p)
+
+        blaetter = [
+            ws for ws in wb.worksheets
+            if ws.title.startswith('HT_')
+        ]
+
+        self.assertTrue(blaetter)
+
+        anzahl = sum(
+            ws.max_row - 10 for ws in blaetter
+        )
+
+        self.assertEqual(anzahl, len(self.p))
+
+        wb.close()
+
 
 
 

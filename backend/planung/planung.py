@@ -7,8 +7,10 @@ import argparse
 
 if __package__:
     from .modelle import Exam, Session, Slot
+    from .excel_export import ergaenze_halbtage
 else:
     from modelle import Exam, Session, Slot
+    from excel_export import ergaenze_halbtage
 
 def overlap(a,b,c,d): return a < d and c < b
 
@@ -99,6 +101,7 @@ def export(plan,pending,out):
         fill(wb.create_sheet(group),HEAD,rows([s for s in plan if s.exam.group==group]))
     fill(wb.create_sheet('Offene Prüfungen'),['ID','Grund'],pending)
     fill(wb.create_sheet('Hinweise'),['Parameter','Wert'],[['Status','Demo – synthetische Daten'],['Regeln','Nicht vom Auftraggeber freigegeben'],['Prüfungsdauer','15 min'],['Vorbereitung','30 min'],['Aufsicht','Nicht implementiert']])
+    ergaenze_halbtage(wb, plan)
     wb.save(out/'pruefungsplan.xlsx')
     def table(head,data): return '<table><thead><tr>'+''.join('<th>'+escape(str(v))+'</th>' for v in head)+'</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in r)+'</tr>' for r in data)+'</tbody></table>'
     html='''<!doctype html><html lang="de"><meta charset="utf-8"><title>RDP Planungsdemo</title><style>body{font:15px system-ui;margin:32px;color:#183c56;background:#f5f7fa}h1{font-size:30px}section{background:white;padding:20px;margin:20px 0;border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid #dce4ea;white-space:nowrap}th{background:#183c56;color:white}tr:nth-child(even){background:#f0f5f8}input{padding:10px;width:300px}</style><h1>RDP · Planungsmodul V0.2</h1><p>Klenti Zoto | Synthetische Daten | Nicht freigegebene Demo-Regeln</p>'''
