@@ -1,0 +1,87 @@
+%% ER-Diagramm zum Datenmodell Version 1 (backend/schema.sql), Sirin Ben Hamza, 12.12.2026
+%% Bearbeiten: Code auf https://mermaid.live einfügen, als PNG exportieren.
+erDiagram
+    PRUEFUNGSJAHR ||--o{ KLASSE : "hat"
+    PRUEFUNGSJAHR ||--o{ DIPLOMARBEIT : "hat"
+    PRUEFUNGSJAHR ||--o{ THEMENGEBIET : "hat"
+    KLASSE ||--o{ ANMELDUNG : "umfasst"
+    KANDIDAT ||--o{ ANMELDUNG : "meldet sich an"
+    ANMELDUNG ||--|{ PRUEFUNGSFACH : "umfasst 6"
+    LEHRPERSON |o--o{ PRUEFUNGSFACH : "prüft"
+    LEHRPERSON |o--o{ PRUEFUNGSFACH : "sitzt bei"
+    LEHRPERSON |o--o{ DIPLOMARBEIT : "betreut"
+    ANMELDUNG ||--o| ANMELDUNG_DIPLOMARBEIT : "schreibt"
+    DIPLOMARBEIT ||--|{ ANMELDUNG_DIPLOMARBEIT : "hat Team"
+    IMPORT_LAUF ||--o{ IMPORT_MELDUNG : "protokolliert"
+
+    PRUEFUNGSJAHR {
+        int id PK
+        text bezeichnung "z. B. 2026/27"
+    }
+    KLASSE {
+        int id PK
+        text name "z. B. 5BHWII"
+        text schwerpunkt
+        int pruefungsjahr_id FK
+    }
+    KANDIDAT {
+        text personen_id PK "Sokrates, 14 Ziffern"
+        text nachname
+        text vorname
+        text email
+        text geburtsdatum "noch im Schema, Datenschutz"
+        text geschlecht "noch im Schema, Datenschutz"
+    }
+    ANMELDUNG {
+        int id PK
+        text personen_id FK
+        int klasse_id FK
+        text klausurart "3+3 oder 4+2"
+        text verbindlich
+    }
+    PRUEFUNGSFACH {
+        int id PK
+        int anmeldung_id FK
+        text art "schriftlich oder muendlich"
+        text fach
+        int pruefer_id FK "händisch"
+        int beisitz_id FK "händisch"
+        text pruefungstag "neu in v1"
+        real note_mp "MP, händisch"
+        real note_gn "GN, händisch"
+        real note_jn "neu in v1"
+    }
+    LEHRPERSON {
+        int id PK
+        text nachname
+        text vorname
+        text kuerzel
+    }
+    DIPLOMARBEIT {
+        int id PK
+        text titel
+        int betreuer_id FK "händisch"
+        int pruefungsjahr_id FK
+    }
+    ANMELDUNG_DIPLOMARBEIT {
+        int anmeldung_id PK, FK
+        int diplomarbeit_id FK
+    }
+    THEMENGEBIET {
+        int id PK "neue Tabelle in v1"
+        int pruefungsjahr_id FK
+        text fach
+        int nr
+        text titel
+    }
+    IMPORT_LAUF {
+        int id PK
+        text datei
+        text zeitpunkt
+    }
+    IMPORT_MELDUNG {
+        int id PK
+        int import_lauf_id FK
+        text schwere
+        text regel
+    }
