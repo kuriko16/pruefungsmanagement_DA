@@ -89,6 +89,62 @@ class Tests(unittest.TestCase):
         self.assertFalse(offen)
         self.assertEqual(plan[0].exam.id, 'Z')
 
+    
+    def test_move_valid(self):
+        from backend.planung.anpassungen import termin_verschieben
+
+        plan, _ = schedule([self.e[0]], self.s)
+        a = plan[0]
+
+        neuer_beginn = a.start + timedelta(minutes=60)
+
+        neuer_plan = termin_verschieben(
+            plan, a.exam.id, a.session,
+            neuer_beginn, self.s
+        )
+
+        self.assertEqual(neuer_plan[0].start, neuer_beginn)
+        self.assertNotEqual(plan[0].start, neuer_beginn)
+
+    def test_move_conflict(self):
+        from backend.planung.anpassungen import termin_verschieben
+
+        plan, _ = schedule(
+            [self.e[0], self.e[2]], self.s
+        )
+
+        a, b = plan
+
+        with self.assertRaisesRegex(ValueError, 'Raum doppelt'):
+            termin_verschieben(
+                plan, b.exam.id, a.session,
+                a.start, self.s
+            )
+
+    def test_move_outside_session(self):
+        from backend.planung.anpassungen import termin_verschieben
+
+        a = self.p[0]
+
+        with self.assertRaisesRegex(ValueError, 'Außerhalb'):
+            termin_verschieben(
+                self.p, a.exam.id, a.session,
+                a.session.end, self.s
+            )
+
+    def test_move_unknown_exam(self):
+        from backend.planung.anpassungen import termin_verschieben
+
+        a = self.p[0]
+
+        with self.assertRaises(ValueError):
+            termin_verschieben(
+                self.p, 'UNBEKANNT', a.session,
+                a.start, self.s
+            )
+
+
+
 
 
 
