@@ -27,7 +27,7 @@ def jahr_lesen(con):
 
 
 def plan_erstellen(con, jahr):
-    """Plan für ein Prüfungsjahr berechnen. Religion wird vorgezogen (KZ-03)."""
+    """Plan für ein Prüfungsjahr berechnen. Nichtkatholische Religion wird vorgezogen (KZ-03)."""
     pruefungen = lade_pruefungen(con, jahr)
     exams, unvollstaendig = konvertiere_pruefungen(pruefungen)
     plan, nicht_planbar = schedule(exams, erstelle_halbtage(exams))

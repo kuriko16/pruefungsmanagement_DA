@@ -56,7 +56,7 @@ KLASSEN = {
     "5BHWII": ("Betriebsinformatik", "PM_WF_BI",
                ["Religion", "Ethik", "Naturwissenschaften", GGP,
                 "Softwareentwicklung und Projektmanagement / Netzwerke und Embedded Software"]),
-    "5CHWIL": ("Logistik", "PM_WF_LOG", ["Religion", "Ethik", "Naturwissenschaften", GGP, "Logistik"]),
+    "5CHWIL": ("Logistik", "PM_WF_LOG", ["Islamische Religion", "Ethik", "Naturwissenschaften", GGP, "Logistik"]),
 }
 SPF = "Betriebstechnik/Unternehmensführung und Wirtschaftsrecht"
 DA_THEMEN = ["Digitale Lagerverwaltung für einen Fahrradhändler", "Energiemonitoring in der Schulwerkstatt",
