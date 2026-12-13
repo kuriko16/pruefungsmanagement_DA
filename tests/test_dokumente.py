@@ -24,9 +24,9 @@ def con():
         INSERT INTO klasse (id, name, schwerpunkt, pruefungsjahr_id) VALUES (1,'5AHWIM','Maschinenbau',1),(2,'5AHWIM','Maschinenbau',2);
         INSERT INTO kandidat(personen_id,nachname,vorname) VALUES ('DEMO-1','Beispiel','Mira'),('DEMO-2','Beispiel','Mira');
         INSERT INTO anmeldung(id,personen_id,klasse_id) VALUES (1,'DEMO-1',1),(2,'DEMO-2',1),(3,'DEMO-1',2);
-        INSERT INTO lehrperson VALUES (1,'Muster','Alex','AM',1);
-        INSERT INTO diplomarbeit VALUES (1,'=KEINE_FORMEL',NULL,'NICHT_MANUELL',1);
-        INSERT INTO anmeldung_diplomarbeit VALUES (1,1),(2,1);
+        INSERT INTO lehrperson (id, nachname, vorname, kuerzel, aktiv) VALUES (1,'Muster','Alex','AM',1);
+        INSERT INTO diplomarbeit (id, titel, betreuer_id, betreuer_text, pruefungsjahr_id) VALUES (1,'=KEINE_FORMEL',NULL,'NICHT_MANUELL',1);
+        INSERT INTO anmeldung_diplomarbeit (anmeldung_id, diplomarbeit_id) VALUES (1,1),(2,1);
         INSERT INTO pruefungsfach(id,anmeldung_id,art,feld,fach,pruefer_id,note_mp,note_gn)
             VALUES (1,1,'muendlich','PM_WF_MB','Ethik',1,2,3),
                    (2,2,'schriftlich','PS_AM','Angewandte Mathematik',1,5,NULL),

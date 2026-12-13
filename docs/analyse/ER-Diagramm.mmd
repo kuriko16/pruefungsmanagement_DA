@@ -1,4 +1,4 @@
-%% ER-Diagramm zum Datenmodell Version 1.1 (backend/schema.sql), Sirin Ben Hamza, 13.12.2026
+%% ER-Diagramm zum Datenmodell Version 1.2 (backend/schema.sql), Sirin Ben Hamza, 13.12.2026
 %% Bearbeiten: Code auf https://mermaid.live einfügen, als PNG exportieren.
 erDiagram
     PRUEFUNGSJAHR ||--o{ KLASSE : "hat"
@@ -7,6 +7,8 @@ erDiagram
     KLASSE ||--o{ ANMELDUNG : "umfasst"
     KANDIDAT ||--o{ ANMELDUNG : "meldet sich an"
     ANMELDUNG ||--|{ PRUEFUNGSFACH : "umfasst 6"
+    ANMELDUNG ||--o{ JAHRESNOTE : "hat Zeugnisnoten"
+    IMPORT_LAUF |o--o{ ANMELDUNG : "zuletzt importiert"
     LEHRPERSON |o--o{ PRUEFUNGSFACH : "prüft"
     LEHRPERSON |o--o{ PRUEFUNGSFACH : "sitzt bei"
     LEHRPERSON |o--o{ DIPLOMARBEIT : "betreut"
@@ -42,6 +44,7 @@ erDiagram
         int klasse_id FK
         text klausurart "3+3 oder 4+2"
         text verbindlich
+        int import_lauf_id FK "neu in v1.2"
     }
     PRUEFUNGSFACH {
         int id PK
@@ -53,23 +56,35 @@ erDiagram
         text pruefungstag "neu in v1"
         real note_mp "MP, händisch"
         real note_gn "GN, händisch"
-        real note_jn "neu in v1"
+        real note_jn "Jahresnote, BET/UFW per Formel"
+        text quelle_pruefer "import oder manuell, v1.2"
+        text quelle_beisitz "import oder manuell, v1.2"
+        text quelle_note "import oder manuell, v1.2"
     }
     LEHRPERSON {
         int id PK
         text nachname
         text vorname
-        text kuerzel
+        text kuerzel "eindeutig"
+        text personen_id "Sokrates, neu in v1.2"
     }
     DIPLOMARBEIT {
         int id PK
         text titel
         int betreuer_id FK "händisch"
+        text quelle_betreuer "neu in v1.2"
         int pruefungsjahr_id FK
     }
     ANMELDUNG_DIPLOMARBEIT {
         int anmeldung_id PK, FK
         int diplomarbeit_id FK
+        int note_da "Präsentation und Diskussion, v1.2"
+    }
+    JAHRESNOTE {
+        int id PK
+        int anmeldung_id FK
+        text kurzbezeichnung "z. B. BPG_BET, BPG_UFW"
+        int note "neue Tabelle in v1.2"
     }
     THEMENGEBIET {
         int id PK "neue Tabelle in v1"
