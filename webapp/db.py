@@ -19,11 +19,26 @@ SCHEMA = PROJEKT / "backend" / "schema.sql"
 DB_PFAD = Path(os.environ.get("PM_DB", PROJEKT / "data" / "pruefung.db"))
 
 ERGAENZUNGEN = {
-    "pruefungsfach": {"pruefungstag": "TEXT", "note_jn": "REAL"},
     # Version 1.1: Prüfungskommission je Klasse (alte Datenbanken werden ergänzt)
     "klasse": {"vorsitz_id": "INTEGER REFERENCES lehrperson(id)",
                "jahrgangsvorstand_id": "INTEGER REFERENCES lehrperson(id)"},
+    # Version 1.2: Herkunft händischer Werte, Sokrates-ID, Note der Diplomarbeit, letzter Import
+    "pruefungsfach": {"pruefungstag": "TEXT", "note_jn": "REAL",
+                      "quelle_pruefer": "TEXT CHECK (quelle_pruefer IN ('import','manuell'))",
+                      "quelle_beisitz": "TEXT CHECK (quelle_beisitz IN ('import','manuell'))",
+                      "quelle_note": "TEXT CHECK (quelle_note IN ('import','manuell'))"},
+    "diplomarbeit": {"quelle_betreuer": "TEXT CHECK (quelle_betreuer IN ('import','manuell'))"},
+    "anmeldung_diplomarbeit": {"note_da": "INTEGER CHECK (note_da BETWEEN 1 AND 5)",
+                               "quelle_note_da": "TEXT CHECK (quelle_note_da IN ('import','manuell'))"},
+    "anmeldung": {"import_lauf_id": "INTEGER REFERENCES import_lauf(id)"},
+    "lehrperson": {"personen_id": "TEXT"},
 }
+
+# Indizes auf Spalten, die erst durch ERGAENZUNGEN dazukommen (darum nicht in schema.sql)
+NACH_ERGAENZUNG = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS ux_lehrperson_personen_id ON lehrperson(personen_id) "
+    "WHERE personen_id IS NOT NULL",
+]
 
 
 def verbinden():
@@ -44,5 +59,7 @@ def initialisieren():
         for name, typ in spalten.items():
             if name not in vorhanden:
                 con.execute(f"ALTER TABLE {tabelle} ADD COLUMN {name} {typ}")
+    for sql in NACH_ERGAENZUNG:
+        con.execute(sql)
     con.commit()
     con.close()
