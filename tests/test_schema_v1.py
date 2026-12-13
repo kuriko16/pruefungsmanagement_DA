@@ -67,3 +67,36 @@ def test_alte_datenbank_v0_wird_von_der_oberflaeche_ergaenzt(tmp_path, monkeypat
     neu = sqlite3.connect(pfad)
     assert {"pruefungstag", "note_jn"} <= spalten(neu, "pruefungsfach")
     neu.close()
+
+
+# --- Version 1.1: Prüfungskommission je Klasse -------------------------------------
+
+def test_klasse_hat_vorsitz_und_jahrgangsvorstand(con):
+    assert {"vorsitz_id", "jahrgangsvorstand_id"} <= spalten(con, "klasse")
+
+
+def test_kommission_nur_mit_lehrpersonen_aus_den_stammdaten(con):
+    con.execute("INSERT INTO pruefungsjahr (id, bezeichnung) VALUES (1, '2026/27')")
+    con.execute("INSERT INTO lehrperson (id, nachname, vorname, kuerzel) VALUES (1, 'Muster', 'Anna', 'MUA')")
+    con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id, vorsitz_id, jahrgangsvorstand_id) "
+                "VALUES (1, '5XHWII', 1, 1, NULL)")
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute("UPDATE klasse SET jahrgangsvorstand_id = 99 WHERE id = 1")
+
+
+def test_alte_datenbank_bekommt_kommissionsspalten(tmp_path, monkeypatch):
+    import sys
+    sys.path.insert(0, str(ROOT))
+    zeilen = [z for z in SCHEMA.splitlines()
+              if not z.strip().startswith(("vorsitz_id", "jahrgangsvorstand_id"))]
+    pfad = tmp_path / "alt.db"
+    alt = sqlite3.connect(pfad)
+    alt.executescript("\n".join(zeilen))
+    assert "vorsitz_id" not in spalten(alt, "klasse")
+    alt.close()
+    from webapp import db as webdb
+    monkeypatch.setattr(webdb, "DB_PFAD", pfad)
+    webdb.initialisieren()
+    neu = sqlite3.connect(pfad)
+    assert {"vorsitz_id", "jahrgangsvorstand_id"} <= spalten(neu, "klasse")
+    neu.close()
