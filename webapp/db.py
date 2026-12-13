@@ -20,6 +20,9 @@ DB_PFAD = Path(os.environ.get("PM_DB", PROJEKT / "data" / "pruefung.db"))
 
 ERGAENZUNGEN = {
     "pruefungsfach": {"pruefungstag": "TEXT", "note_jn": "REAL"},
+    # Version 1.1: Prüfungskommission je Klasse (alte Datenbanken werden ergänzt)
+    "klasse": {"vorsitz_id": "INTEGER REFERENCES lehrperson(id)",
+               "jahrgangsvorstand_id": "INTEGER REFERENCES lehrperson(id)"},
 }
 
 

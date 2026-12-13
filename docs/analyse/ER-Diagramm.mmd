@@ -1,4 +1,4 @@
-%% ER-Diagramm zum Datenmodell Version 1 (backend/schema.sql), Sirin Ben Hamza, 12.12.2026
+%% ER-Diagramm zum Datenmodell Version 1.1 (backend/schema.sql), Sirin Ben Hamza, 13.12.2026
 %% Bearbeiten: Code auf https://mermaid.live einfügen, als PNG exportieren.
 erDiagram
     PRUEFUNGSJAHR ||--o{ KLASSE : "hat"
@@ -10,6 +10,8 @@ erDiagram
     LEHRPERSON |o--o{ PRUEFUNGSFACH : "prüft"
     LEHRPERSON |o--o{ PRUEFUNGSFACH : "sitzt bei"
     LEHRPERSON |o--o{ DIPLOMARBEIT : "betreut"
+    LEHRPERSON |o--o{ KLASSE : "führt Vorsitz"
+    LEHRPERSON |o--o{ KLASSE : "ist Jahrgangsvorstand"
     ANMELDUNG ||--o| ANMELDUNG_DIPLOMARBEIT : "schreibt"
     DIPLOMARBEIT ||--|{ ANMELDUNG_DIPLOMARBEIT : "hat Team"
     IMPORT_LAUF ||--o{ IMPORT_MELDUNG : "protokolliert"
@@ -23,6 +25,8 @@ erDiagram
         text name "z. B. 5BHWII"
         text schwerpunkt
         int pruefungsjahr_id FK
+        int vorsitz_id FK "Kommission, neu in v1.1"
+        int jahrgangsvorstand_id FK "Kommission, neu in v1.1"
     }
     KANDIDAT {
         text personen_id PK "Sokrates, 14 Ziffern"

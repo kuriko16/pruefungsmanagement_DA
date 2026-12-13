@@ -21,7 +21,7 @@ def con():
     db.executescript((ROOT / "backend/schema.sql").read_text())
     db.executescript("""
         INSERT INTO pruefungsjahr VALUES (1,'2026/27'),(2,'2025/26');
-        INSERT INTO klasse VALUES (1,'5AHWIM','Maschinenbau',1),(2,'5AHWIM','Maschinenbau',2);
+        INSERT INTO klasse (id, name, schwerpunkt, pruefungsjahr_id) VALUES (1,'5AHWIM','Maschinenbau',1),(2,'5AHWIM','Maschinenbau',2);
         INSERT INTO kandidat(personen_id,nachname,vorname) VALUES ('DEMO-1','Beispiel','Mira'),('DEMO-2','Beispiel','Mira');
         INSERT INTO anmeldung(id,personen_id,klasse_id) VALUES (1,'DEMO-1',1),(2,'DEMO-2',1),(3,'DEMO-1',2);
         INSERT INTO lehrperson VALUES (1,'Muster','Alex','AM',1);
@@ -47,6 +47,17 @@ def test_jahr_ids_und_manuelle_betreuung(con):
     assert lade_dokumentdaten(con, "2026/27")["pruefungen"][0]["betreuer"] == "Muster Alex"
     with pytest.raises(DokumentFehler):
         lade_dokumentdaten(con, "2026/27", klasse_id=2)
+
+
+def test_pruefungsliste_je_pruefung_und_jahr(con):
+    daten = lade_dokumentdaten(con, "2026/27", klasse_id=1)
+    mappe = erstelle_uebersicht(daten)
+    kopf, *zeilen = mappe["Prüfungsdetails"].values
+    eintraege = [dict(zip(kopf, zeile)) for zeile in zeilen]
+    assert len(eintraege) == 2
+    assert {(p["Personen-ID"], p["Fach"], p["Prüfungsjahr"]) for p in eintraege} == {
+        ("DEMO-1", "Ethik", "2026/27"), ("DEMO-2", "Angewandte Mathematik", "2026/27")
+    }
 
 
 def test_echte_vorlage_und_zusaetzliches_fach(con):
