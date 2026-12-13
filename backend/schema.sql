@@ -1,8 +1,12 @@
--- Datenmodell Version 1 (Sirin Ben Hamza, Stand 12.12.2026)
+-- Datenmodell Version 1.1 (Sirin Ben Hamza, Stand 13.12.2026)
 -- Version 0 war der erste Entwurf vom 10.11. Neu in Version 1 (aus webapp/db.py übernommen):
 --   * pruefungsfach.pruefungstag  Datum der mündlichen Prüfung (MS-03)
 --   * pruefungsfach.note_jn       Jahresnote, steht neben MP und GN (MS-04)
 --   * Tabelle themengebiet        Themengebiete je Fach und Prüfungsjahr (MS-05)
+-- Neu in Version 1.1 (geklärt mit Mag. Kalinka am 13.12.):
+--   * klasse.vorsitz_id, klasse.jahrgangsvorstand_id  Prüfungskommission: für die ganze Klasse
+--     derselbe Vorsitz und Jahrgangsvorstand; Prüfer:in und Beisitz stehen je Fach in pruefungsfach
+--   * note_gn gilt je Fach (bestätigt), bleibt daher in pruefungsfach
 -- Bestehende Spalten wurden nicht umbenannt, damit Import, Oberfläche und Unterlagen weiterlaufen.
 -- ER-Diagramm: docs/analyse/ER-Diagramm.png
 -- Alles ist pro Pruefungsjahr getrennt (z. B. '2026/27').
@@ -20,6 +24,8 @@ CREATE TABLE IF NOT EXISTS klasse (
     name          TEXT NOT NULL,                -- z. B. '5AHWIM'
     schwerpunkt   TEXT,                         -- Maschinenbau, Betriebsinformatik, Logistik
     pruefungsjahr_id INTEGER NOT NULL REFERENCES pruefungsjahr(id),
+    vorsitz_id    INTEGER REFERENCES lehrperson(id),       -- Kommission: Vorsitz der ganzen Klasse, manuell
+    jahrgangsvorstand_id INTEGER REFERENCES lehrperson(id), -- Kommission: Jahrgangsvorstand, manuell
     UNIQUE (name, pruefungsjahr_id)
 );
 

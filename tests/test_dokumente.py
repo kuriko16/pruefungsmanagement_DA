@@ -21,7 +21,7 @@ def con():
     db.executescript((ROOT / "backend/schema.sql").read_text())
     db.executescript("""
         INSERT INTO pruefungsjahr VALUES (1,'2026/27'),(2,'2025/26');
-        INSERT INTO klasse VALUES (1,'5AHWIM','Maschinenbau',1),(2,'5AHWIM','Maschinenbau',2);
+        INSERT INTO klasse (id, name, schwerpunkt, pruefungsjahr_id) VALUES (1,'5AHWIM','Maschinenbau',1),(2,'5AHWIM','Maschinenbau',2);
         INSERT INTO kandidat(personen_id,nachname,vorname) VALUES ('DEMO-1','Beispiel','Mira'),('DEMO-2','Beispiel','Mira');
         INSERT INTO anmeldung(id,personen_id,klasse_id) VALUES (1,'DEMO-1',1),(2,'DEMO-2',1),(3,'DEMO-1',2);
         INSERT INTO lehrperson VALUES (1,'Muster','Alex','AM',1);
