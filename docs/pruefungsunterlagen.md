@@ -13,9 +13,10 @@ Prüfungsjahr 2026/27 oder 2025/26 auswählen. Für den Zeitplan eine einzelne K
 
 - **RDP-Übersicht → Excel herunterladen:** füllt die echte Übersichtsvorlage mit vorhandenen Daten.
 - **Zeitplan → Excel-Vorlage herunterladen:** öffnet die bereinigte zweite Schulvorlage zum Ausfüllen.
-- **Prüfungszettel / Kommissionsübersicht → PDF öffnen / drucken:** erzeugt PDFs aus denselben Datenbankdaten.
-- Drucken erfolgt im PDF-Fenster über das Druckersymbol oder Strg+P.
-- PDF-Kopien der beiden Excel-Vorlagen benötigen lokal installiertes LibreOffice. Es wird automatisch erkannt; alternativ PM_SOFFICE auf die ausführbare soffice-Datei setzen. Die beiden anderen PDF-Buttons benötigen nur ReportLab.
+- **Prüfungsliste** im Excel-Blatt **Prüfungsdetails** enthält eine Zeile pro Prüfung.
+- **Prüfungszettel / Kommissionsübersicht → PDF öffnen** zeigt die Unterlagen in einem neuen Tab.
+- **Drucken** ruft in unterstützten Browsern direkt den Druckdialog für die gewählte Ausgabe auf. Dort die Seiten und den Drucker prüfen und bestätigen. Alternativ **PDF öffnen** wählen und Strg+P drücken.
+- Die PDF-Ausgabe und der Druck der beiden Excel-Vorlagen benötigen lokal installiertes LibreOffice. Die Anwendung erkennt es automatisch. Alternativ PM_SOFFICE auf die ausführbare soffice-Datei setzen. Prüfungszettel und Kommissionsübersicht benötigen nur ReportLab.
 
 start.py aktualisiert die Pakete automatisch, wenn requirements.txt geändert wurde.
 Wer die bestehende Python-Umgebung direkt verwendet, kann zuerst `python -m pip install -r requirements.txt` ausführen.
@@ -31,6 +32,7 @@ Keine Datenbank zurücksetzen: `--reset` wird für dieses Update nicht gebraucht
 | backend/dokumente/pdf_export.py | Erzeugt PDF-Unterlagen und konvertiert Excel lokal mit LibreOffice. |
 | webapp/dokumente_routen.py | Verbindet die Buttons mit der Dokumenterstellung. |
 | webapp/templates/dokumente.html | Seite mit Klassen-/Versionsauswahl und Download-Buttons. |
+| webapp/static/drucken.js | Öffnet den Druckdialog für das gewählte PDF und zeigt Fehler bei ungültiger Auswahl an. |
 | vorlagen/2026_27/v1/ | Versionierte, bereinigte Kopien der beiden bereitgestellten Schulvorlagen. |
 
 Die Dateien für 2025/26 liegen entsprechend unter vorlagen/2025_26/v1/.
