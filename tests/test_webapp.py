@@ -92,6 +92,30 @@ def test_sammelzuweisung_und_filter(client):
     assert "Treffer" in seite and "Keine Treffer" not in seite
 
 
+def test_druckauswahl_und_pdf_ausgabe(client, monkeypatch):
+    import dokumente_routen
+
+    importiere(client, client.dateien)
+    monkeypatch.setattr(dokumente_routen, "libreoffice_pfad", lambda: None)
+    html = client.get("/dokumente").get_data(as_text=True)
+    assert "drucken.js" in html
+    assert 'data-drucken="uebersicht.pdf"' not in html
+    assert 'data-drucken="zeitplan.pdf"' not in html
+    for datei in ("pruefungszettel.pdf", "kommission.pdf"):
+        assert f'data-drucken="{datei}"' in html
+        assert f'value="{datei}" formtarget="_blank"' in html
+        antwort = client.get("/dokumente/download", query_string={"klasse": 1, "ausgabe": datei})
+        assert antwort.mimetype == "application/pdf" and antwort.data.startswith(b"%PDF-")
+        assert antwort.headers["Content-Disposition"].startswith("inline")
+        assert antwort.headers["Cache-Control"] == "no-store"
+    monkeypatch.setattr(dokumente_routen, "libreoffice_pfad", lambda: "soffice")
+    html = client.get("/dokumente").get_data(as_text=True)
+    assert 'data-drucken="uebersicht.pdf"' in html
+    assert 'data-drucken="zeitplan.pdf"' in html
+    fehler = client.get("/dokumente/download?klasse=99999&ausgabe=kommission.pdf", follow_redirects=True)
+    assert fehler.mimetype == "text/html" and b"meldung fehler" in fehler.data
+
+
 def test_export_excel(client):
     r = client.get("/export/uebersicht")
     wb = openpyxl.load_workbook(io.BytesIO(r.data))

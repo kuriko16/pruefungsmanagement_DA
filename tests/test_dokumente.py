@@ -49,6 +49,17 @@ def test_jahr_ids_und_manuelle_betreuung(con):
         lade_dokumentdaten(con, "2026/27", klasse_id=2)
 
 
+def test_pruefungsliste_je_pruefung_und_jahr(con):
+    daten = lade_dokumentdaten(con, "2026/27", klasse_id=1)
+    mappe = erstelle_uebersicht(daten)
+    kopf, *zeilen = mappe["Prüfungsdetails"].values
+    eintraege = [dict(zip(kopf, zeile)) for zeile in zeilen]
+    assert len(eintraege) == 2
+    assert {(p["Personen-ID"], p["Fach"], p["Prüfungsjahr"]) for p in eintraege} == {
+        ("DEMO-1", "Ethik", "2026/27"), ("DEMO-2", "Angewandte Mathematik", "2026/27")
+    }
+
+
 def test_echte_vorlage_und_zusaetzliches_fach(con):
     pfad = vorlagenpfad("2026/27", "uebersicht")
     vorher = pfad.read_bytes()
