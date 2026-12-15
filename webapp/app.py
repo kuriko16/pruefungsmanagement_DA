@@ -338,6 +338,9 @@ def lehrpersonen_seite():
             lid = request.form["id"]
             benutzt = con.execute("""SELECT COUNT(*) FROM pruefungsfach WHERE pruefer_id=? OR beisitz_id=?""",
                                   (lid, lid)).fetchone()[0]
+            # Datenmodell 1.1: Lehrperson kann auch Vorsitz oder Jahrgangsvorstand einer Klasse sein
+            benutzt += con.execute("""SELECT COUNT(*) FROM klasse WHERE vorsitz_id=? OR jahrgangsvorstand_id=?""",
+                                   (lid, lid)).fetchone()[0]
             if benutzt:
                 flash(f"Kann nicht gelöscht werden: noch {benutzt} Zuweisungen. Stattdessen deaktivieren.", "fehler")
             else:

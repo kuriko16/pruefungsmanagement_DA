@@ -1,4 +1,4 @@
-%% ER-Diagramm zum Datenmodell Version 1.2 (backend/schema.sql), Sirin Ben Hamza, 13.12.2026
+%% ER-Diagramm zum Datenmodell Version 1.3 (backend/schema.sql), Sirin Ben Hamza, 15.12.2026
 %% Bearbeiten: Code auf https://mermaid.live einfügen, als PNG exportieren.
 erDiagram
     PRUEFUNGSJAHR ||--o{ KLASSE : "hat"
@@ -60,6 +60,7 @@ erDiagram
         text quelle_pruefer "import oder manuell, v1.2"
         text quelle_beisitz "import oder manuell, v1.2"
         text quelle_note "import oder manuell, v1.2"
+        int frueh_einplanen "Religion früh, neu in v1.3"
     }
     LEHRPERSON {
         int id PK
