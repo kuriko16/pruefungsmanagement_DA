@@ -21,7 +21,9 @@ DB_PFAD = Path(os.environ.get("PM_DB", PROJEKT / "data" / "pruefung.db"))
 ERGAENZUNGEN = {
     # Version 1.1: Prüfungskommission je Klasse (alte Datenbanken werden ergänzt)
     "klasse": {"vorsitz_id": "INTEGER REFERENCES lehrperson(id)",
-               "jahrgangsvorstand_id": "INTEGER REFERENCES lehrperson(id)"},
+               "jahrgangsvorstand_id": "INTEGER REFERENCES lehrperson(id)",
+               # Version 1.4: Tagesschule, Aufbaulehrgang oder Kolleg
+               "schulform": "TEXT NOT NULL DEFAULT 'Tagesschule' CHECK (schulform IN ('Tagesschule', 'Aufbaulehrgang', 'Kolleg'))"},
     # Version 1.2: Herkunft händischer Werte, Sokrates-ID, Note der Diplomarbeit, letzter Import
     "pruefungsfach": {"pruefungstag": "TEXT", "note_jn": "REAL",
                       "quelle_pruefer": "TEXT CHECK (quelle_pruefer IN ('import','manuell'))",
