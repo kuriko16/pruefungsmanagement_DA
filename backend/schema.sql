@@ -1,4 +1,4 @@
--- Datenmodell Version 1.2 (Sirin Ben Hamza, Stand 13.12.2026)
+-- Datenmodell Version 1.3 (Sirin Ben Hamza, Stand 15.12.2026)
 -- Version 0 war der erste Entwurf vom 10.11. Neu in Version 1 (aus webapp/db.py übernommen):
 --   * pruefungsfach.pruefungstag  Datum der mündlichen Prüfung (MS-03)
 --   * pruefungsfach.note_jn       Jahresnote, steht neben MP und GN (MS-04)
@@ -15,6 +15,9 @@
 --   * anmeldung.import_lauf_id: letzter Import je Anmeldung (Kennzahl Aktualität)
 --   * Tabelle jahresnote: Jahresnoten aus dem Jahreszeugnis (Format der Notenlisten)
 --   * Sicht v_note_bet_ufw: Note BET/UFW = 2/6 * BET + 4/6 * UFW, ab ,6 aufrunden, sonst abrunden
+-- Neu in Version 1.3 (Abgleich mit der Planung, docs/analyse/Abgleich_Teilsysteme.md):
+--   * pruefungsfach.frueh_einplanen: Religionsprüfung eines nicht-katholischen Bekenntnisses,
+--     händisch markiert. eduFLOW liefert nur "Religion"; das Bekenntnis selbst wird nicht gespeichert.
 -- Bestehende Spalten wurden nicht umbenannt, damit Import, Oberfläche und Unterlagen weiterlaufen.
 -- ER-Diagramm: docs/analyse/ER-Diagramm.png
 -- Alles ist pro Pruefungsjahr getrennt (z. B. '2026/27').
@@ -86,7 +89,8 @@ CREATE TABLE IF NOT EXISTS pruefungsfach (       -- eine Zeile je gewaehltem Fac
     note_jn       REAL,                         -- Jahresnote; bei BET/UFW aus v_note_bet_ufw
     quelle_pruefer TEXT CHECK (quelle_pruefer IN ('import','manuell')),
     quelle_beisitz TEXT CHECK (quelle_beisitz IN ('import','manuell')),
-    quelle_note   TEXT CHECK (quelle_note    IN ('import','manuell'))   -- gilt für note_mp
+    quelle_note   TEXT CHECK (quelle_note    IN ('import','manuell')),  -- gilt für note_mp
+    frueh_einplanen INTEGER NOT NULL DEFAULT 0 CHECK (frueh_einplanen IN (0, 1))  -- händisch, für die Planung
 );
 
 CREATE TABLE IF NOT EXISTS diplomarbeit (

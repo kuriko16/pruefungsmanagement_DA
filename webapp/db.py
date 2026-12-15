@@ -26,7 +26,9 @@ ERGAENZUNGEN = {
     "pruefungsfach": {"pruefungstag": "TEXT", "note_jn": "REAL",
                       "quelle_pruefer": "TEXT CHECK (quelle_pruefer IN ('import','manuell'))",
                       "quelle_beisitz": "TEXT CHECK (quelle_beisitz IN ('import','manuell'))",
-                      "quelle_note": "TEXT CHECK (quelle_note IN ('import','manuell'))"},
+                      "quelle_note": "TEXT CHECK (quelle_note IN ('import','manuell'))",
+                      # Version 1.3: Religionsprüfung früh einplanen (händisch)
+                      "frueh_einplanen": "INTEGER NOT NULL DEFAULT 0 CHECK (frueh_einplanen IN (0, 1))"},
     "diplomarbeit": {"quelle_betreuer": "TEXT CHECK (quelle_betreuer IN ('import','manuell'))"},
     "anmeldung_diplomarbeit": {"note_da": "INTEGER CHECK (note_da BETWEEN 1 AND 5)",
                                "quelle_note_da": "TEXT CHECK (quelle_note_da IN ('import','manuell'))"},

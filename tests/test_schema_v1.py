@@ -62,7 +62,7 @@ def test_alte_datenbank_v0_wird_von_der_oberflaeche_ergaenzt(tmp_path, monkeypat
     import sys
     sys.path.insert(0, str(ROOT))
     # Version 0 nachbauen: die zwei neuen Spalten weglassen
-    v0 = schema_ohne(["pruefungstag  TEXT", "note_jn       REAL", "quelle_", "vorsitz_id", "jahrgangsvorstand_id",
+    v0 = schema_ohne(["frueh_einplanen", "pruefungstag  TEXT", "note_jn       REAL", "quelle_", "vorsitz_id", "jahrgangsvorstand_id",
                       "personen_id   TEXT,", "import_lauf_id INTEGER", "note_da       INTEGER"])
     pfad = tmp_path / "alt.db"
     alt = sqlite3.connect(pfad)
@@ -191,7 +191,7 @@ def test_alte_datenbank_v1_1_wird_auf_1_2_ergaenzt(tmp_path, monkeypatch):
     """Eine Datenbank im Stand 1.1 (z. B. die Demo) bekommt alle neuen Spalten und den Index."""
     import sys
     sys.path.insert(0, str(ROOT))
-    neu_in_1_2 = ("personen_id   TEXT,", "import_lauf_id INTEGER", "quelle_pruefer TEXT", "quelle_beisitz TEXT",
+    neu_in_1_2 = ("frueh_einplanen", "personen_id   TEXT,", "import_lauf_id INTEGER", "quelle_pruefer TEXT", "quelle_beisitz TEXT",
                   "quelle_note   TEXT", "quelle_betreuer TEXT", "note_da       INTEGER", "quelle_note_da TEXT")
     alt_sql = schema_ohne(neu_in_1_2)
     pfad = tmp_path / "alt.db"
@@ -212,3 +212,18 @@ def test_alte_datenbank_v1_1_wird_auf_1_2_ergaenzt(tmp_path, monkeypatch):
         neu.execute("INSERT INTO lehrperson (nachname, vorname, kuerzel, personen_id) "
                     "VALUES ('Andere', 'Person', 'ANP', '91000000000001')")
     neu.close()
+
+
+
+# --- Version 1.3: Religion früh einplanen ------------------------------------------
+
+def test_frueh_einplanen_standard_nein_und_nur_0_oder_1(con):
+    con.execute("INSERT INTO pruefungsjahr (id, bezeichnung) VALUES (1, '2026/27')")
+    con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id) VALUES (1, '5XHWII', 1)")
+    con.execute("INSERT INTO kandidat (personen_id, nachname, vorname) VALUES ('90000000000001', 'Test', 'Person')")
+    con.execute("INSERT INTO anmeldung (id, personen_id, klasse_id) VALUES (1, '90000000000001', 1)")
+    con.execute("INSERT INTO pruefungsfach (id, anmeldung_id, art, feld, fach) VALUES (1, 1, 'muendlich', 'PM_WF_BI', 'Religion')")
+    assert con.execute("SELECT frueh_einplanen FROM pruefungsfach WHERE id = 1").fetchone()[0] == 0
+    con.execute("UPDATE pruefungsfach SET frueh_einplanen = 1 WHERE id = 1")
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute("UPDATE pruefungsfach SET frueh_einplanen = 2 WHERE id = 1")
