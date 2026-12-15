@@ -1,4 +1,4 @@
--- Datenmodell Version 1.3 (Sirin Ben Hamza, Stand 15.12.2026)
+-- Datenmodell Version 1.4 (Sirin Ben Hamza, Stand 15.12.2026)
 -- Version 0 war der erste Entwurf vom 10.11. Neu in Version 1 (aus webapp/db.py übernommen):
 --   * pruefungsfach.pruefungstag  Datum der mündlichen Prüfung (MS-03)
 --   * pruefungsfach.note_jn       Jahresnote, steht neben MP und GN (MS-04)
@@ -15,6 +15,12 @@
 --   * anmeldung.import_lauf_id: letzter Import je Anmeldung (Kennzahl Aktualität)
 --   * Tabelle jahresnote: Jahresnoten aus dem Jahreszeugnis (Format der Notenlisten)
 --   * Sicht v_note_bet_ufw: Note BET/UFW = 2/6 * BET + 4/6 * UFW, ab ,6 aufrunden, sonst abrunden
+-- Neu in Version 1.4 (Sonderformen, Quelle: Allgemeine_Infos_sRDP_Studierende.pdf der Abteilung):
+--   * klasse.schulform: Tagesschule, Aufbaulehrgang (RDP 3+3 oder 4+2) oder Kolleg (Diplomprüfung:
+--     1 Klausur, 2 mündliche Prüfungen). Bei Aufbaulehrgang und Kolleg ist das Schwerpunktfach nur BET,
+--     UFW ist dort ein Wahlfach. Darum gilt die Formel BET/UFW nur für die Tagesschule.
+--   * Bei den Sonderformen heißt der Jahrgangsvorstand Studienkoordination (STUKO); gespeichert in
+--     klasse.jahrgangsvorstand_id.
 -- Neu in Version 1.3 (Abgleich mit der Planung, docs/analyse/Abgleich_Teilsysteme.md):
 --   * pruefungsfach.frueh_einplanen: Religionsprüfung eines nicht-katholischen Bekenntnisses,
 --     händisch markiert. eduFLOW liefert nur "Religion"; das Bekenntnis selbst wird nicht gespeichert.
@@ -34,6 +40,8 @@ CREATE TABLE IF NOT EXISTS klasse (
     id            INTEGER PRIMARY KEY,
     name          TEXT NOT NULL,                -- z. B. '5AHWIM'
     schwerpunkt   TEXT,                         -- Maschinenbau, Betriebsinformatik, Logistik
+    schulform     TEXT NOT NULL DEFAULT 'Tagesschule'
+                  CHECK (schulform IN ('Tagesschule', 'Aufbaulehrgang', 'Kolleg')),
     pruefungsjahr_id INTEGER NOT NULL REFERENCES pruefungsjahr(id),
     vorsitz_id    INTEGER REFERENCES lehrperson(id),       -- Kommission: Vorsitz der ganzen Klasse, manuell
     jahrgangsvorstand_id INTEGER REFERENCES lehrperson(id), -- Kommission: Jahrgangsvorstand, manuell
@@ -140,13 +148,16 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_lehrperson_kuerzel ON lehrperson(kuerzel) W
 -- 2/6*BET + 4/6*UFW = (BET + 2*UFW) / 3. Der Rest der Division ist 0, 1 oder 2,
 -- also ,0 / ,33 / ,67. Nur bei Rest 2 (,67 >= ,6) wird aufgerundet.
 -- Ganzzahlig gerechnet, damit keine Rundungsfehler von Kommazahlen entstehen.
-CREATE VIEW IF NOT EXISTS v_note_bet_ufw AS
+-- Sicht wird bei jedem Start neu angelegt, damit Änderungen der Regel auch in bestehenden Datenbanken gelten
+DROP VIEW IF EXISTS v_note_bet_ufw;
+CREATE VIEW v_note_bet_ufw AS
 SELECT a.id AS anmeldung_id,
        bet.note AS note_bet,
        ufw.note AS note_ufw,
        (bet.note + 2 * ufw.note) / 3
          + CASE WHEN (bet.note + 2 * ufw.note) % 3 = 2 THEN 1 ELSE 0 END AS note_bet_ufw
 FROM anmeldung a
+JOIN klasse k ON k.id = a.klasse_id AND k.schulform = 'Tagesschule'   -- Sonderformen: Schwerpunktfach nur BET
 JOIN jahresnote bet ON bet.anmeldung_id = a.id AND bet.kurzbezeichnung = 'BPG_BET'
 JOIN jahresnote ufw ON ufw.anmeldung_id = a.id AND ufw.kurzbezeichnung = 'BPG_UFW'
 WHERE bet.note IS NOT NULL AND ufw.note IS NOT NULL;

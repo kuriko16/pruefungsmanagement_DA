@@ -62,7 +62,7 @@ def test_alte_datenbank_v0_wird_von_der_oberflaeche_ergaenzt(tmp_path, monkeypat
     import sys
     sys.path.insert(0, str(ROOT))
     # Version 0 nachbauen: die zwei neuen Spalten weglassen
-    v0 = schema_ohne(["frueh_einplanen", "pruefungstag  TEXT", "note_jn       REAL", "quelle_", "vorsitz_id", "jahrgangsvorstand_id",
+    v0 = schema_ohne(["schulform", "CHECK (schulform", "frueh_einplanen", "pruefungstag  TEXT", "note_jn       REAL", "quelle_", "vorsitz_id", "jahrgangsvorstand_id",
                       "personen_id   TEXT,", "import_lauf_id INTEGER", "note_da       INTEGER"])
     pfad = tmp_path / "alt.db"
     alt = sqlite3.connect(pfad)
@@ -98,7 +98,7 @@ def test_alte_datenbank_bekommt_kommissionsspalten(tmp_path, monkeypatch):
     sys.path.insert(0, str(ROOT))
     pfad = tmp_path / "alt.db"
     alt = sqlite3.connect(pfad)
-    alt.executescript(schema_ohne(["vorsitz_id", "jahrgangsvorstand_id"]))
+    alt.executescript(schema_ohne(["vorsitz_id", "jahrgangsvorstand_id", "schulform", "CHECK (schulform"]))
     assert "vorsitz_id" not in spalten(alt, "klasse")
     alt.close()
     from webapp import db as webdb
@@ -191,7 +191,7 @@ def test_alte_datenbank_v1_1_wird_auf_1_2_ergaenzt(tmp_path, monkeypatch):
     """Eine Datenbank im Stand 1.1 (z. B. die Demo) bekommt alle neuen Spalten und den Index."""
     import sys
     sys.path.insert(0, str(ROOT))
-    neu_in_1_2 = ("frueh_einplanen", "personen_id   TEXT,", "import_lauf_id INTEGER", "quelle_pruefer TEXT", "quelle_beisitz TEXT",
+    neu_in_1_2 = ("schulform", "CHECK (schulform", "frueh_einplanen", "personen_id   TEXT,", "import_lauf_id INTEGER", "quelle_pruefer TEXT", "quelle_beisitz TEXT",
                   "quelle_note   TEXT", "quelle_betreuer TEXT", "note_da       INTEGER", "quelle_note_da TEXT")
     alt_sql = schema_ohne(neu_in_1_2)
     pfad = tmp_path / "alt.db"
@@ -227,3 +227,46 @@ def test_frueh_einplanen_standard_nein_und_nur_0_oder_1(con):
     con.execute("UPDATE pruefungsfach SET frueh_einplanen = 1 WHERE id = 1")
     with pytest.raises(sqlite3.IntegrityError):
         con.execute("UPDATE pruefungsfach SET frueh_einplanen = 2 WHERE id = 1")
+
+
+
+# --- Version 1.4: Sonderformen -------------------------------------------------------
+
+def test_schulform_standard_tagesschule_und_nur_bekannte_werte(con):
+    con.execute("INSERT INTO pruefungsjahr (id, bezeichnung) VALUES (1, '2026/27')")
+    con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id) VALUES (1, '5XHWII', 1)")
+    assert con.execute("SELECT schulform FROM klasse WHERE id = 1").fetchone()[0] == "Tagesschule"
+    con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id, schulform) VALUES (2, '6XAWII', 1, 'Aufbaulehrgang')")
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id, schulform) VALUES (3, 'X', 1, 'Abendschule')")
+
+
+def test_formel_bet_ufw_nur_fuer_die_tagesschule(con):
+    """Im Aufbaulehrgang und Kolleg ist das Schwerpunktfach nur BET, UFW ist ein Wahlfach."""
+    con.execute("INSERT INTO pruefungsjahr (id, bezeichnung) VALUES (1, '2026/27')")
+    for kid, name, form in [(1, '5XHWII', 'Tagesschule'), (2, '6XAWII', 'Aufbaulehrgang'), (3, '6XKWII', 'Kolleg')]:
+        con.execute("INSERT INTO klasse (id, name, pruefungsjahr_id, schulform) VALUES (?, ?, 1, ?)", (kid, name, form))
+        pid = f"9000000000000{kid}"
+        con.execute("INSERT INTO kandidat (personen_id, nachname, vorname) VALUES (?, 'Test', 'Person')", (pid,))
+        con.execute("INSERT INTO anmeldung (id, personen_id, klasse_id) VALUES (?, ?, ?)", (kid, pid, kid))
+        con.execute("INSERT INTO jahresnote (anmeldung_id, kurzbezeichnung, note) VALUES (?, 'BPG_BET', 1)", (kid,))
+        con.execute("INSERT INTO jahresnote (anmeldung_id, kurzbezeichnung, note) VALUES (?, 'BPG_UFW', 2)", (kid,))
+    assert [r[0] for r in con.execute("SELECT anmeldung_id FROM v_note_bet_ufw")] == [1]
+
+
+def test_alte_sicht_wird_in_bestehender_datenbank_ersetzt(tmp_path, monkeypatch):
+    import sys
+    sys.path.insert(0, str(ROOT))
+    pfad = tmp_path / "alt.db"
+    alt = sqlite3.connect(pfad)
+    alt.executescript(schema_ohne(["schulform", "CHECK (schulform"]).replace(
+        "JOIN klasse k ON k.id = a.klasse_id AND k.schulform = 'Tagesschule'   -- Sonderformen: Schwerpunktfach nur BET\n", ""))
+    alt.close()
+    from webapp import db as webdb
+    monkeypatch.setattr(webdb, "DB_PFAD", pfad)
+    webdb.initialisieren()
+    neu = sqlite3.connect(pfad)
+    sql = neu.execute("SELECT sql FROM sqlite_master WHERE name = 'v_note_bet_ufw'").fetchone()[0]
+    assert "schulform" in sql
+    neu.execute("SELECT * FROM v_note_bet_ufw").fetchall()
+    neu.close()
